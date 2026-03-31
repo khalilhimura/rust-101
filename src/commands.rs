@@ -2,13 +2,22 @@ use crate::model::Task;
 use crate::store;
 use anyhow::{bail, Result};
 
-pub fn add(title: String) -> Result<()> {
+pub fn add(title: String, labels: Vec<String>) -> Result<()> {
     let mut tasks = store::load()?;
     let id = tasks.iter().map(|t| t.id).max().unwrap_or(0) + 1;
-    let task = Task::new(id, title);
-    println!("[{}] {}", task.id, task.title);
+    let task = Task::new(id, title, labels);
+    let label_str = format_labels(&task.labels);
+    println!("[{}] {}{}", task.id, task.title, label_str);
     tasks.push(task);
     store::save(&tasks)
+}
+
+fn format_labels(labels: &[String]) -> String {
+    if labels.is_empty() {
+        String::new()
+    } else {
+        format!("  [{}]", labels.join(", "))
+    }
 }
 
 pub fn list() -> Result<()> {
@@ -19,7 +28,8 @@ pub fn list() -> Result<()> {
     }
     for task in &tasks {
         let mark = if task.done { "x" } else { " " };
-        println!("[{}] {}  {}", mark, task.id, task.title);
+        let label_str = format_labels(&task.labels);
+        println!("[{}] {}  {}{}", mark, task.id, task.title, label_str);
     }
     Ok(())
 }
@@ -66,9 +76,9 @@ mod tests {
 
     fn make_tasks() -> Vec<Task> {
         vec![
-            Task { id: 1, title: "Alpha".into(), done: false, created_at: "".into() },
-            Task { id: 2, title: "Beta".into(),  done: true,  created_at: "".into() },
-            Task { id: 3, title: "Gamma".into(), done: false, created_at: "".into() },
+            Task { id: 1, title: "Alpha".into(), done: false, created_at: "".into(), labels: vec![] },
+            Task { id: 2, title: "Beta".into(),  done: true,  created_at: "".into(), labels: vec!["work".into()] },
+            Task { id: 3, title: "Gamma".into(), done: false, created_at: "".into(), labels: vec![] },
         ]
     }
 
