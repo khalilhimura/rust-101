@@ -14,7 +14,12 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Add a new task
-    Add { title: String },
+    Add {
+        title: String,
+        /// One or more labels (repeatable: --label work --label urgent)
+        #[arg(short, long)]
+        label: Vec<String>,
+    },
     /// List all tasks (default)
     List,
     /// Mark a task as complete
@@ -28,7 +33,7 @@ enum Command {
 fn main() {
     let cli = Cli::parse();
     let result = match cli.command.unwrap_or(Command::List) {
-        Command::Add { title } => commands::add(title),
+        Command::Add { title, label } => commands::add(title, label),
         Command::List => commands::list(),
         Command::Done { id } => commands::done(id),
         Command::Remove { id } => commands::remove(id),
